@@ -1,0 +1,4 @@
+lxml>=5.2.0
+Faker>=26.0.0
+python-dotenv>=1.0.1
+pyodbc>=5.1.0

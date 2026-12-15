@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:poc:ibmi:erp:v1"
+           xmlns:tns="urn:poc:ibmi:erp:v1"
+           elementFormDefault="qualified">
+
+  <!-- Date IBM i au format CYYMMDD (ex: 1261214 = 2026-12-14) -->
+  <xs:simpleType name="DateCYYMMDD">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-1][0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="MontantDecimal">
+    <xs:restriction base="xs:decimal">
+      <xs:fractionDigits value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="FluxIBMi">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="EnTete" type="tns:EnTeteType"/>
+        <xs:element name="Donnees" type="tns:DonneesType"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="EnTeteType">
+    <xs:sequence>
+      <xs:element name="IdFlux" type="xs:string"/>
+      <xs:element name="ProgrammeSource" type="xs:string"/>
+      <xs:element name="DateExtraction" type="tns:DateCYYMMDD"/>
+      <xs:element name="NbEnregistrements" type="xs:nonNegativeInteger"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="DonneesType">
+    <xs:sequence>
+      <xs:element name="TiersList" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Tiers" type="tns:TiersType" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Commandes" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Commande" type="tns:CommandeType" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Prestations" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Prestation" type="tns:PrestationType" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Factures" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Facture" type="tns:FactureType" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Encaissements" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Encaissement" type="tns:EncaissementType" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="TiersType">
+    <xs:sequence>
+      <xs:element name="CodeTiers" type="xs:string"/>
+      <xs:element name="TypeTiers">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="CLI"/>
+            <xs:enumeration value="FRN"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="RaisonSociale" type="xs:string"/>
+      <xs:element name="SIRET" type="xs:string"/>
+      <xs:element name="Pays" type="xs:string"/>
+      <xs:element name="Actif" type="xs:boolean"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CommandeType">
+    <xs:sequence>
+      <xs:element name="NumCommande" type="xs:string"/>
+      <xs:element name="CodeTiers" type="xs:string"/>
+      <xs:element name="DateCommande" type="tns:DateCYYMMDD"/>
+      <xs:element name="Devise" type="xs:string"/>
+      <xs:element name="MontantHT" type="tns:MontantDecimal"/>
+      <xs:element name="Statut" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PrestationType">
+    <xs:sequence>
+      <xs:element name="CodePrestation" type="xs:string"/>
+      <xs:element name="NumCommande" type="xs:string"/>
+      <xs:element name="Libelle" type="xs:string"/>
+      <xs:element name="Quantite" type="xs:decimal"/>
+      <xs:element name="DateRealisation" type="tns:DateCYYMMDD"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="FactureType">
+    <xs:sequence>
+      <xs:element name="NumFacture" type="xs:string"/>
+      <xs:element name="Sens">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="ACH"/>
+            <xs:enumeration value="VTE"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="CodeTiers" type="xs:string"/>
+      <xs:element name="NumCommande" type="xs:string" minOccurs="0"/>
+      <xs:element name="DateFacture" type="tns:DateCYYMMDD"/>
+      <xs:element name="DateEcheance" type="tns:DateCYYMMDD"/>
+      <xs:element name="Devise" type="xs:string"/>
+      <xs:element name="MontantHT" type="tns:MontantDecimal"/>
+      <xs:element name="TauxTVA" type="tns:MontantDecimal"/>
+      <xs:element name="Lignes">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Ligne" minOccurs="1" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="num" type="xs:positiveInteger" use="required"/>
+                <xs:attribute name="codePrestation" type="xs:string" use="required"/>
+                <xs:attribute name="qte" type="xs:decimal" use="required"/>
+                <xs:attribute name="puHT" type="tns:MontantDecimal" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="EncaissementType">
+    <xs:sequence>
+      <xs:element name="RefEncaissement" type="xs:string"/>
+      <xs:element name="NumFacture" type="xs:string"/>
+      <xs:element name="DateReglement" type="tns:DateCYYMMDD"/>
+      <xs:element name="MontantRegle" type="tns:MontantDecimal"/>
+      <xs:element name="ModeReglement" type="xs:string"/>
+      <xs:element name="RefBancaire" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>
